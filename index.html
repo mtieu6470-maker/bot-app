@@ -3,243 +3,288 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1c1512">
 <title>Bot tiền ảo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: bàn đồ họa báo tài chính — tỉnh táo, số liệu trước, không tô vẽ.
-   IDEA: trang bảng giá báo in: tiêu đề là kết luận, bảng số căn phải.
-   PICTURE: đường tài sản từng bot (SVG) + bảng so sánh.
-   COLOUR and TYPE: nền hồng nhạt #ffe3dc, mực #1a1817, teal #0d7680 (lãi), claret #990f3d (lỗ); Libre Franklin.
-   LAYOUT: 1 cột, rộng tối đa 1100px; dưới 600px bảng xếp chồng. */
+/* VOICE: bàn đồ họa báo tài chính — tỉnh táo, số liệu trước, nói rõ điều chưa chắc.
+   IDEA: trang bảng giá báo in: tiêu đề là kết luận, bảng số căn phải, cảnh báo đặt trên cùng.
+   PICTURE: thanh lãi/lỗ từng bot (tổng quan), đường tài sản (chi tiết bot).
+   COLOUR and TYPE: hồng nhạt #ffe3dc / đêm #1c1512, mực #1a1817, teal (lãi), claret (lỗ); Libre Franklin.
+   LAYOUT: thanh tab dính trên cùng, 1 cột tối đa 1100px; dưới 600px bảng xếp chồng. */
 :root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff3ef,#261d19);--ink:light-dark(#1a1817,#f3e9e4);
---mute:light-dark(#6b5d57,#b3a39b);--line:light-dark(#e7c4b9,#3d302a);--up:light-dark(#0d7680,#3fb8c2);--dn:light-dark(#990f3d,#ff6b8f)}
+--mute:light-dark(#6b5d57,#b3a39b);--line:light-dark(#e7c4b9,#3d302a);--up:light-dark(#0d7680,#3fb8c2);--dn:light-dark(#990f3d,#ff6b8f);--warn:light-dark(#8a5a00,#f0b44c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1100px;margin:auto;padding:clamp(18px,4vw,48px) max(4vw,14px)}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:800;margin:0 0 6px;text-wrap:balance}
-h2{font-size:20px;margin:28px 0 8px}
-.mute{color:var(--mute);font-size:14px}
-.up{color:var(--up)}.dn{color:var(--dn)}
+.wrap{max-width:1100px;margin:auto;padding:0 max(4vw,14px) 40px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:6px max(4vw,10px)}
+nav a{flex:none;padding:10px 9px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;min-height:44px}
+nav a.on{background:var(--ink);color:var(--bg)}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.08;font-weight:800;margin:22px 0 6px;text-wrap:balance}
+h2{font-size:19px;margin:26px 0 8px}h3{font-size:16px;margin:16px 0 6px}
+.mute{color:var(--mute);font-size:14px}.up{color:var(--up)}.dn{color:var(--dn)}.wn{color:var(--warn)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:600;font-size:13px;color:var(--mute)}
-td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
-.kpi b{display:block;font-size:clamp(22px,4vw,30px);font-weight:800;white-space:nowrap}
-button,input,select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(21px,3.6vw,28px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.alert{border-left:4px solid var(--dn);padding:8px 12px;margin:6px 0;background:var(--card);border-radius:6px}
+.alert.ok{border-color:var(--up)}.alert.wn{border-color:var(--warn);color:inherit}
+button,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
 button{cursor:pointer;font-weight:600}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button.warn{border-color:var(--dn);color:var(--dn)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+button.warn{border-color:var(--dn);color:var(--dn)}button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,nav a:focus-visible{outline:3px solid var(--up);outline-offset:2px}
 button:disabled{opacity:.5;cursor:wait}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:7.5em 1fr 6.5em;gap:8px;align-items:center;font-size:14px}
+.track{position:relative;height:18px;background:var(--line);border-radius:4px;overflow:hidden}
+.track i{position:absolute;top:0;bottom:0;border-radius:4px}.track .mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mute)}
+.prog{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:4px 0 10px}.prog i{display:block;height:100%;background:var(--up)}
 .fig{position:relative;height:200px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
-#msg{min-height:24px}
-a{color:var(--up)}
-.scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+#msg{min-height:22px;margin-top:8px}
+.scroll{overflow-x:auto}a{color:var(--up)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:6em 1fr 5.5em}}
+@media(prefers-reduced-motion:no-preference){.track i,.prog i{transition:width .4s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<nav id="nav" aria-label="Mục">
+  <a href="#tong-quan">Tổng quan</a><a href="#bot">Bot</a><a href="#nguon-tin">Nguồn tin</a><a href="#lenh">Lệnh</a><a href="#luat">Luật</a><a href="#cai-dat">Cài đặt</a>
+</nav>
 <div class="wrap">
-  <h1 id="title">Bot tiền ảo</h1>
-  <div class="mute" id="sub">Đang tải…</div>
   <div id="msg" role="status"></div>
-
-  <section id="setup" class="card" hidden>
-    <h2 style="margin-top:0">Kết nối GitHub</h2>
+  <main id="view"><h1>Bot tiền ảo</h1><p class="mute">Đang tải…</p></main>
+  <section id="setup" hidden>
+    <h1>Kết nối GitHub</h1>
     <p class="mute">Trang này đọc <code>paper_state/app.json</code> và ghi lệnh điều khiển vào repo qua GitHub API.
-      Tạo <b>fine-grained token</b> chỉ cho repo này: <i>Contents: Read and write</i>, <i>Actions: Read and write</i> (để bấm "Chạy chu kỳ ngay").
-      Token chỉ lưu trong trình duyệt của máy này.</p>
+      Cần <b>fine-grained token</b> chỉ cho repo này: <i>Contents: Read and write</i>, <i>Actions: Read and write</i>.
+      Token chỉ lưu trong trình duyệt của máy này; mất máy thì thu hồi token trên GitHub.</p>
     <form id="f" class="grid">
-      <label>Repo <input id="repo" value="mtieu6470-maker/ai-trading-lab" autocomplete="off"></label>
-      <label>Nhánh <input id="branch" value="main" autocomplete="off"></label>
-      <label>Token <input id="token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-      <div class="row" style="align-self:end"><button class="pri" type="submit">Lưu và tải</button></div>
+      <label>Repo <input id="repo" autocomplete="off"></label>
+      <label>Nhánh <input id="branch" autocomplete="off"></label>
+      <label>Token <input id="token" type="password" autocomplete="off" placeholder="github_pat_… (để trống = giữ token cũ)"></label>
+      <div class="row" style="align-self:end"><button class="pri" type="submit">Lưu và tải</button><button type="button" id="forget">Xóa token</button></div>
     </form>
   </section>
-
-  <section id="main" hidden>
-    <div class="grid" id="kpis"></div>
-    <div class="row" style="margin-top:10px">
-      <button id="reload">Tải lại</button>
-      <button id="dispatch">Chạy chu kỳ ngay</button>
-      <button id="settings">Cài đặt</button>
-    </div>
-    <h2>Nguồn tin</h2>
-    <div id="news" class="card"></div>
-    <h2>Các bot</h2>
-    <div class="scroll"><table class="stack" id="bots"></table></div>
-    <div id="detail"></div>
-    <p class="mute">Tiền ẢO. Lệnh điều khiển có hiệu lực ở chu kỳ kế tiếp (tối đa ~30 phút). Chiến lược chưa chứng minh có lãi sau phí.</p>
-  </section>
+  <p class="mute" style="margin-top:30px">Tiền ẢO. Chiến lược chưa chứng minh có lãi sau phí. Lệnh điều khiển có hiệu lực ở chu kỳ kế tiếp (tối đa ~30 phút).</p>
 </div>
 <script>
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
 const cfg = () => ({repo: store.get('repo') || 'mtieu6470-maker/ai-trading-lab', branch: store.get('branch') || 'main', token: store.get('token') || ''});
 const ts = ms => ms ? new Date(ms).toLocaleString('vi-VN', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '–';
-const ago = ms => ms ? Math.round((Date.now() - ms) / 60000) + ' phút trước' : '–';
+const ago = ms => { if (!ms) return '–'; const m = Math.round((Date.now() - ms) / 60000); return m < 90 ? m + ' phút trước' : m < 2880 ? Math.round(m / 60) + ' giờ trước' : Math.round(m / 1440) + ' ngày trước'; };
 const money = v => v == null ? '–' : v.toLocaleString('vi-VN', {minimumFractionDigits:2, maximumFractionDigits:2});
 const sgn = v => v == null ? '–' : (v >= 0 ? '+' : '') + money(v);
-const pct = v => v == null ? '–' : (v >= 0 ? '+' : '') + (v * 100).toFixed(2) + '%';
-const cls = v => v == null ? '' : v >= 0 ? 'up' : 'dn';
-const ACT = {buy:'Mua', sell:'Bán', no_signal:'Không vào', blocked:'Bị chặn', error:'Lỗi', deposit:'Nạp', withdraw:'Rút',
-  paused:'Tự tạm dừng', resumed:'Chạy lại', skip:'Bỏ qua', skip_all:'Bỏ qua', inbox_invalid:'Lệnh nạp/rút sai'};
-let DATA = null, OPEN = null;
-
-function say(t, bad) { const m = $('#msg'); m.textContent = t; m.className = bad ? 'dn' : 'mute'; }
+const pct = (v, d = 2) => v == null ? '–' : (v >= 0 ? '+' : '') + (v * 100).toFixed(d) + '%';
+const ddp = v => v ? '−' + (v * 100).toFixed(2) + '%' : '0%';
+const cls = v => v == null || v === 0 ? '' : v > 0 ? 'up' : 'dn';
+const ACT = {buy:'Mua', sell:'Bán', no_signal:'Không vào', blocked:'Bị chặn', error:'Lỗi', deposit:'Nạp ảo', withdraw:'Rút ảo',
+  paused:'Tự tạm nghỉ', resumed:'Chạy lại', skip:'Bỏ qua', skip_all:'Bỏ qua', inbox_invalid:'Lệnh nạp/rút sai', tier:'Đổi bậc vốn'};
+const KEY = new Set(['buy', 'sell', 'tier', 'deposit', 'withdraw', 'paused', 'resumed']);
+let D = null, OPEN = null;
+const say = (t, bad) => { const m = $('#msg'); m.textContent = t; m.className = bad ? 'dn' : 'mute'; };
 
 async function gh(path, opt = {}) {
   const c = cfg();
-  const r = await fetch('https://api.github.com/repos/' + c.repo + path, {...opt, headers: {
-    'Authorization': 'Bearer ' + c.token, 'X-GitHub-Api-Version': '2022-11-28',
-    'Accept': opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(opt.headers || {})}});
+  const r = await fetch('https://api.github.com/repos/' + c.repo + path, {...opt, headers: {'Authorization': 'Bearer ' + c.token,
+    'X-GitHub-Api-Version': '2022-11-28', 'Accept': opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json'}});
   if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 160));
   return r.status === 204 ? null : opt.raw ? r.text() : r.json();
 }
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
-async function putFile(path, text, message) {
-  const c = cfg();
-  return gh('/contents/' + path, {method: 'PUT', body: JSON.stringify({message, content: b64(text), branch: c.branch})});
-}
+const ref = () => '?ref=' + encodeURIComponent(cfg().branch);
+const putFile = (path, text, message) => gh('/contents/' + path, {method: 'PUT', body: JSON.stringify({message, content: b64(text), branch: cfg().branch})});
 async function delFile(path, message) {
-  const c = cfg();
-  const cur = await gh('/contents/' + path + '?ref=' + encodeURIComponent(c.branch));
-  return gh('/contents/' + path, {method: 'DELETE', body: JSON.stringify({message, sha: cur.sha, branch: c.branch})});
+  const cur = await gh('/contents/' + path + ref());
+  return gh('/contents/' + path, {method: 'DELETE', body: JSON.stringify({message, sha: cur.sha, branch: cfg().branch})});
 }
 
 async function load() {
-  const c = cfg();
-  if (!c.token) { $('#setup').hidden = false; $('#main').hidden = true; $('#sub').textContent = 'Chưa kết nối.'; return; }
+  if (!cfg().token) { location.hash = '#cai-dat'; route(); return; }
   say('Đang tải…');
-  try {
-    DATA = JSON.parse(await gh('/contents/paper_state/app.json?ref=' + encodeURIComponent(c.branch), {raw: true}));
-    $('#setup').hidden = true; $('#main').hidden = false; render(); say('');
-  } catch (e) {
-    say('Không tải được: ' + e.message + ' (kiểm tra token/repo; app.json có sau chu kỳ đầu tiên chạy bản mới)', true);
-    $('#setup').hidden = false;
-  }
+  try { D = JSON.parse(await gh('/contents/paper_state/app.json' + ref(), {raw: true})); say(''); route(); }
+  catch (e) { say('Không tải được: ' + e.message + '. Kiểm tra token/repo trong Cài đặt.', true); route(); }
 }
 
+/* ---------- phần dùng chung ---------- */
+const totals = () => { const b = D.bots; return {eq: b.reduce((s, x) => s + (x.equity || 0), 0), pnl: b.reduce((s, x) => s + (x.pnl || 0), 0),
+  dep: b.reduce((s, x) => s + (x.net_deposits || 0), 0), n: b.reduce((s, x) => s + x.stats.n, 0),
+  win: b.reduce((s, x) => s + (x.stats.win || 0) * x.stats.n, 0), pos: b.filter(x => Object.keys(x.pos).length).length,
+  err: b.filter(x => x.errors_24h).length, last: Math.max(...b.map(x => x.last_cycle || 0))}; };
+const kpi = (k, v, c = '', sub = '') => `<div class="kpi"><span class="mute">${esc(k)}</span><b class="${c}">${esc(v)}</b>${sub ? `<span class="mute">${esc(sub)}</span>` : ''}</div>`;
+const status = b => b.stop ? '<span class="tag dn">Đã dừng</span>' : b.paused_until && b.paused_until > Date.now()
+  ? `<span class="tag wn">Tạm nghỉ</span>` : '<span class="tag up">Chạy</span>';
+const why = x => esc(x.why || '') + (x.score != null && x.thr != null ? esc(` (điểm ${x.score.toFixed(3)} / ngưỡng ${x.thr.toFixed(3)})`) : '');
 function spark(eq) {
   if (!eq || eq.length < 2) return '<p class="mute">Chưa đủ dữ liệu để vẽ.</p>';
   const W = 1000, H = 200, P = 8, ys = eq.map(p => p[1]);
   let lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
   const X = i => P + i * (W - 2 * P) / (eq.length - 1), Y = v => H - P - (v - lo) * (H - 2 * P) / (hi - lo);
   const d = ys.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
-  const col = ys.at(-1) >= ys[0] ? 'var(--up)' : 'var(--dn)';
   return `<div class="fig"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Đường tài sản">
-    <path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div>
-    <div class="row mute" style="justify-content:space-between"><span>${esc(ts(eq[0][0]))} · ${esc(money(lo))}</span><span>cao nhất ${esc(money(hi))} · ${esc(ts(eq.at(-1)[0]))}</span></div>`;
+    <path d="${d}" fill="none" stroke="${ys.at(-1) >= ys[0] ? 'var(--up)' : 'var(--dn)'}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div>
+    <div class="row mute" style="justify-content:space-between"><span>${esc(ts(eq[0][0]))} · thấp nhất ${esc(money(lo))}</span><span>cao nhất ${esc(money(hi))} · ${esc(ts(eq.at(-1)[0]))}</span></div>`;
+}
+function alerts() {
+  const A = [], b = D.bots, t = totals();
+  if (Date.now() - t.last > 90 * 60000) A.push(['', `Không có chu kỳ nào trong ${ago(t.last).replace(' trước', '')}: kiểm tra GitHub Actions.`]);
+  const le = b.map(x => x.last_error).filter(Boolean).sort((x, y) => y.t - x.t)[0];
+  if (le && Date.now() - le.t < 26 * 36e5) A.push(['', `Nguồn tin chính lỗi (gần nhất ${ts(le.t)}): bot chưa ra quyết định mua được. Lý do: ${le.why}`]);
+  const st = b.filter(x => x.stop); if (st.length) A.push(['wn', `${st.length} bot đang dừng mở lệnh mới: ${st.map(x => x.name).join(', ')}.`]);
+  const pa = b.filter(x => x.paused_until && x.paused_until > Date.now()); if (pa.length) A.push(['wn', `${pa.length} bot đang tự tạm nghỉ sau thua lỗ.`]);
+  const r = D.rss; if (r) { const bad = Object.entries(r.feeds).filter(([, f]) => !f.ok).map(([k]) => k); if (bad.length) A.push(['wn', `Nguồn RSS lỗi lần gần nhất: ${bad.join(', ')}.`]); }
+  if (!A.length) A.push(['ok', 'Không có cảnh báo. Mọi bot chạy bình thường.']);
+  return A.map(([c, s]) => `<div class="alert ${c}">${esc(s)}</div>`).join('');
 }
 
-function status(b) {
-  if (b.stop) return '<span class="tag dn">Đã dừng (STOP)</span>';
-  if (b.paused_until && b.paused_until > Date.now()) return `<span class="tag">Tạm nghỉ: ${esc(b.pause_why)}</span>`;
-  return '<span class="tag up">Chạy</span>';
-}
+/* ---------- các tab ---------- */
+const V = {};
+V['tong-quan'] = () => {
+  const t = totals(), b = D.bots, mx = Math.max(0.01, ...b.map(x => Math.abs((x.pnl || 0) / (x.net_deposits || 1))));
+  const feed = b.flatMap(x => x.decisions.filter(d => KEY.has(d.action)).map(d => ({...d, bot: x.name}))).sort((x, y) => y.t - x.t).slice(0, 10);
+  return `<h1>${b.length} bot: ${t.pnl >= 0 ? 'lãi' : 'lỗ'} ${esc(money(Math.abs(t.pnl)))} USDT sau ${t.n} lệnh</h1>
+  <p class="mute">Chu kỳ cuối ${esc(ago(t.last))} · số liệu tạo lúc ${esc(ts(D.updated))}</p>
+  <h2>Cảnh báo</h2>${alerts()}
+  <div class="grid" style="margin-top:14px">${kpi('Tổng tài sản', money(t.eq) + ' USDT', '', 'vốn ảo đã nạp ' + money(t.dep))}
+    ${kpi('Lãi/lỗ cộng gộp', sgn(t.pnl) + ' USDT', cls(t.pnl), pct(t.dep ? t.pnl / t.dep : 0))}
+    ${kpi('Lệnh đã đóng', String(t.n), '', t.n ? 'thắng ' + Math.round(t.win / t.n * 100) + '%' : 'chưa có')}
+    ${kpi('Bot đang giữ lệnh', t.pos + ' / ' + b.length)}${kpi('Bot gặp lỗi 24h', t.err + ' / ' + b.length, t.err ? 'dn' : '')}</div>
+  <h2>Lãi/lỗ từng bot (% vốn)</h2><div class="card bars">${b.map(x => { const p = (x.pnl || 0) / (x.net_deposits || 1), w = Math.abs(p) / mx * 50;
+    return `<div class="bar"><span><b>${esc(x.name)}</b></span><div class="track"><span class="mid"></span><i style="${p >= 0 ? 'left:50%' : 'right:50%'};width:${w.toFixed(1)}%;background:var(--${p >= 0 ? 'up' : 'dn'})"></i></div><span class="n ${cls(p)}">${esc(pct(p))}</span></div>`; }).join('')}</div>
+  <p class="mute">Số lệnh còn rất ít: chênh lệch giữa các bot lúc này chủ yếu là may rủi.</p>
+  <h2>Hoạt động gần đây</h2>${feed.length ? `<table class="stack"><thead><tr><th>Thời gian</th><th>Bot</th><th>Việc</th><th>Chi tiết</th></tr></thead><tbody>${feed.map(x =>
+    `<tr><td>${esc(ts(x.t))}</td><td>${esc(x.bot)}</td><td>${esc(ACT[x.action] || x.action)}</td><td>${why(x)}</td></tr>`).join('')}</tbody></table>` : '<p class="mute">Chưa có mua/bán/nạp/rút nào.</p>'}`;
+};
 
-function render() {
-  const bs = DATA.bots, tot = bs.reduce((s, b) => s + (b.pnl || 0), 0), eq = bs.reduce((s, b) => s + (b.equity || 0), 0);
-  const ntr = bs.reduce((s, b) => s + b.stats.n, 0), last = Math.max(...bs.map(b => b.last_cycle || 0));
-  $('#title').textContent = `${bs.length} bot: ${tot >= 0 ? 'lãi' : 'lỗ'} ${Math.abs(tot).toFixed(2)} USDT sau ${ntr} lệnh`;
-  $('#sub').textContent = `Chu kỳ cuối ${ago(last)} · bản tóm tắt tạo lúc ${ts(DATA.updated)}`;
-  $('#kpis').innerHTML = [
-    ['Tổng tài sản', money(eq) + ' USDT', ''], ['Lãi/lỗ cộng gộp', sgn(tot) + ' USDT', cls(tot)],
-    ['Lệnh đã đóng', String(ntr), ''], ['Lỗi 24h', String(bs.reduce((s, b) => s + b.errors_24h, 0)), '']
-  ].map(([k, v, c]) => `<div class="card kpi"><span class="mute">${esc(k)}</span><b class="${c}">${esc(v)}</b></div>`).join('');
+V.bot = () => {
+  const b = D.bots, x = b.find(y => y.name === OPEN) || b[0]; OPEN = x.name;
+  const st = x.stats, R = D.rules, pos = Object.entries(x.pos), next = R.up[x.tier];
+  const prog = next ? `<h3>Điều kiện lên bậc ${x.tier + 1} (rủi ro ${(R.tiers[x.tier + 1] * 100).toFixed(1)}%/lệnh)</h3>
+    <div class="mute">Số lệnh: ${st.n} / ${next[0]}</div><div class="prog"><i style="width:${Math.min(100, st.n / next[0] * 100)}%"></i></div>
+    <div class="mute">Lãi TB sau phí: ${esc(pct(st.avg))} (cần &gt; 0) · t: ${st.t == null ? '–' : st.t.toFixed(2)} (cần ≥ ${next[1]}) · sụt lớn nhất: ${esc(ddp(x.max_dd))} (cần &lt; ${R.max_dd_up * 100}%)</div>`
+    : '<p class="mute">Đã ở bậc cao nhất.</p>';
+  return `<h1>${esc(x.name)}</h1><div class="row" role="group" aria-label="Chọn bot">${b.map(y =>
+    `<button data-open="${esc(y.name)}" class="${y.name === x.name ? 'on' : ''}">${esc(y.name)}</button>`).join('')}</div>
+  <p class="mute">${esc(x.symbol)} · chấm tin: ${esc(x.scorer)} · mua khi điểm thuộc top ${Math.round((1 - x.q) * 100)}% của 90 ngày · ${status(x)} · chu kỳ cuối ${esc(ago(x.last_cycle))}</p>
+  <div class="card">${spark(x.eq)}</div>
+  <div class="grid">${kpi('Tài sản', money(x.equity))}${kpi('Lãi/lỗ', sgn(x.pnl), cls(x.pnl), pct(x.net_deposits ? x.pnl / x.net_deposits : 0))}
+    ${kpi('Tiền mặt', money(x.cash))}${kpi('Lệnh đã đóng', String(st.n), '', st.n ? 'thắng ' + Math.round(st.win * 100) + '% · TB ' + pct(st.avg) : '')}${kpi('Sụt lớn nhất', ddp(x.max_dd), x.max_dd ? 'dn' : '')}</div>
+  <h2>Bậc vốn: ${x.tier} · rủi ro ${(x.risk * 100).toFixed(1)}%/lệnh (~${Math.round(x.risk / 0.1 * 100)}% vốn mỗi lệnh)</h2>
+  <div class="card"><p style="margin-top:0">${esc(x.tier_why)}</p>${prog}</div>
+  <h2>Điều khiển</h2><div class="card">
+    <div class="row">${x.stop ? `<button class="pri" data-act="resume">Chạy lại (xóa STOP)</button>` : `<button class="warn" data-act="stop">Dừng mở lệnh mới</button>`}</div>
+    <p class="mute">Dừng = không mở lệnh mới; lệnh đang giữ vẫn được quản lý, cắt lỗ và bán đúng hạn.</p>
+    <div class="row"><input id="amt" type="number" inputmode="decimal" min="1" step="1" value="100" aria-label="Số tiền USDT" style="width:8em">
+      <button data-act="nap">Nạp ảo</button><button data-act="rut">Rút ảo</button></div>
+    <p class="mute">${x.inbox_pending.length ? 'Đang chờ chu kỳ kế tiếp: ' + x.inbox_pending.map(esc).join(', ') : 'Không có lệnh nạp/rút đang chờ.'} Rút chỉ lấy được tiền mặt rảnh.</p></div>
+  <h2>Vị thế đang giữ</h2>${pos.length ? '<table class="stack"><thead><tr><th>Mã</th><th class="n">Số lượng</th><th class="n">Giá vào</th><th class="n">Giá hiện tại</th><th class="n">Lãi/lỗ</th></tr></thead><tbody>' +
+    pos.map(([s, p]) => `<tr><td>${esc(s)}</td><td class="n">${esc(p.qty.toFixed(6))}</td><td class="n">${esc(money(p.entry))}</td><td class="n">${esc(money(p.px))}</td><td class="n ${cls(p.px / p.entry - 1)}">${esc(pct(p.px / p.entry - 1))}</td></tr>`).join('') + '</tbody></table>' : '<p class="mute">Không giữ vị thế nào.</p>'}
+  <h2>Nhật ký gần nhất</h2><table class="stack"><thead><tr><th>Thời gian</th><th>Việc</th><th>Lý do</th></tr></thead><tbody>${x.decisions.slice().reverse().map(d =>
+    `<tr><td>${esc(ts(d.t))}</td><td>${esc(ACT[d.action] || d.action)}</td><td>${why(d)}</td></tr>`).join('')}</tbody></table>`;
+};
 
-  const le = bs.map(b => b.last_error).filter(Boolean).sort((a, b) => b.t - a.t)[0];
-  const r = DATA.rss;
-  let h = `<p><b>Nguồn chính (cryptocurrency.cv):</b> ${le && Date.now() - le.t < 36e5 * 26 ? `<span class="dn">lỗi gần nhất ${esc(ts(le.t))}: ${esc(le.why)}</span>` : '<span class="up">không có lỗi trong ~26 giờ</span>'}</p>`;
-  if (r) {
-    h += `<p><b>RSS dự phòng</b> (thu từ ${esc(ts(r.since))}, ${r.days_collected} ngày; chỉ xây lịch sử, CHƯA giao dịch):</p><ul>` +
-      Object.entries(r.feeds).map(([k, f]) => `<li>${esc(k)}: ${f.ok ? `<span class="up">được ${f.n} tin</span>` : `<span class="dn">lỗi ${esc(f.err)}</span>`} · ${esc(ago(f.t))} · ${f.n_ok || 0} ok / ${f.n_err || 0} lỗi</li>`).join('') +
-      `</ul><p class="mute">Ngày đã có điểm: ${Object.entries(r.days_scored).map(([k, v]) => esc(k) + ' ' + v + '/' + r.need).join(' · ') || 'chưa có'}</p>`;
-  } else h += '<p class="mute">RSS dự phòng: chưa chạy lần nào.</p>';
-  $('#news').innerHTML = h;
+V['nguon-tin'] = () => {
+  const r = D.rss, le = D.bots.map(x => x.last_error).filter(Boolean).sort((x, y) => y.t - x.t)[0];
+  const down = le && Date.now() - le.t < 26 * 36e5;
+  let h = `<h1>Nguồn tin: ${down ? 'nguồn chính đang lỗi, RSS đang thu dự phòng' : 'nguồn chính hoạt động'}</h1>
+  <h2>Nguồn chính: cryptocurrency.cv (bot đang giao dịch theo nguồn này)</h2>
+  <div class="alert ${down ? '' : 'ok'}">${down ? `Lỗi gần nhất ${esc(ts(le.t))}: ${esc(le.why)}` : 'Không có lỗi trong ~26 giờ.'}</div>`;
+  if (!r) return h + '<p class="mute">RSS dự phòng chưa chạy lần nào.</p>';
+  const F = Object.entries(r.feeds), ok = F.filter(([, f]) => f.ok).length;
+  h += `<h2>RSS dự phòng: ${ok}/${F.length} nguồn tải được lần gần nhất</h2>
+  <p class="mute">Thu từ ${esc(ts(r.since))}, mỗi 30 phút. Chỉ lưu và chấm điểm để xây lịch sử, CHƯA dùng để giao dịch. Reddit lưu riêng, không tính vào điểm.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Nguồn</th><th>Lần cuối</th><th class="n">Số tin trong feed</th><th class="n">Tin mới lần cuối</th><th class="n">Lần OK / lỗi</th><th>Lỗi</th></tr></thead><tbody>${F.map(([k, f]) =>
+    `<tr><td><b>${esc(k)}</b>${k.startsWith('reddit_') ? ' <span class="tag">mạng xã hội</span>' : ''}</td><td>${f.ok ? '<span class="up">OK</span>' : '<span class="dn">lỗi</span>'} · ${esc(ago(f.t))}</td>
+    <td class="n">${esc(f.n ?? '–')}</td><td class="n">${esc(f.new ?? '–')}</td><td class="n">${f.n_ok || 0} / ${f.n_err || 0}</td><td>${esc(f.ok ? '' : f.err)}</td></tr>`).join('')}</tbody></table></div>
+  <h2>Lịch sử điểm RSS theo coin (cần ${r.need} ngày mới dùng được)</h2><div class="card">${['BTC', 'ETH', 'SOL', 'XRP', 'BNB'].map(k => { const v = r.days_scored[k] || 0;
+    return `<div class="mute">${k}: ${v} / ${r.need} ngày</div><div class="prog"><i style="width:${Math.min(100, v / r.need * 100)}%"></i></div>`; }).join('')}
+    <p class="mute">Ngày bắt đầu thu giữa chừng không được tính. Số lần thu mỗi ngày (48 là đủ): ${Object.entries(r.runs || {}).slice(-7).map(([d, n]) => esc(d.slice(5)) + ': ' + n).join(' · ')}</p></div>`;
+  return h;
+};
 
-  $('#bots').innerHTML = '<thead><tr><th>Bot</th><th>Coin</th><th class="n">Tài sản</th><th class="n">Lãi/lỗ</th><th class="n">Lệnh</th><th class="n">TB/lệnh</th><th class="n">Sụt max</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
-    bs.map((b, i) => `<tr><td><b>${esc(b.name)}</b><br><span class="mute">${esc(b.scorer)} · top ${Math.round((1 - b.q) * 100)}%</span></td><td>${esc(b.ticker)}</td>
-      <td class="n">${esc(money(b.equity))}</td><td class="n ${cls(b.pnl)}">${esc(sgn(b.pnl))}</td><td class="n">${b.stats.n}</td>
-      <td class="n ${cls(b.stats.avg)}">${esc(pct(b.stats.avg))}</td><td class="n">${esc(pct(-b.max_dd))}</td><td>${status(b)}${Object.keys(b.pos).length ? ' <span class="tag">đang giữ</span>' : ''}</td>
-      <td><button data-open="${i}">Chi tiết</button></td></tr>`).join('') + '</tbody>';
-  renderDetail();
-}
+V.lenh = () => {
+  const all = D.bots.flatMap(x => x.trades.map(t => ({...t, bot: x.name}))).sort((x, y) => y.t_out - x.t_out);
+  const open = D.bots.flatMap(x => Object.entries(x.pos).map(([s, p]) => ({...p, sym: s, bot: x.name})));
+  return `<h1>Lệnh: ${open.length} đang giữ, ${all.length} đã đóng</h1>
+  <h2>Đang giữ</h2>${open.length ? `<table class="stack"><thead><tr><th>Bot</th><th>Mã</th><th class="n">Giá vào</th><th class="n">Giá hiện tại</th><th class="n">Lãi/lỗ</th></tr></thead><tbody>${open.map(p =>
+    `<tr><td>${esc(p.bot)}</td><td>${esc(p.sym)}</td><td class="n">${esc(money(p.entry))}</td><td class="n">${esc(money(p.px))}</td><td class="n ${cls(p.px / p.entry - 1)}">${esc(pct(p.px / p.entry - 1))}</td></tr>`).join('')}</tbody></table>` : '<p class="mute">Không bot nào đang giữ lệnh.</p>'}
+  <h2>Đã đóng (30 lệnh gần nhất mỗi bot)</h2>${all.length ? `<table class="stack"><thead><tr><th>Bot</th><th>Vào</th><th>Ra</th><th class="n">Lãi/lỗ sau phí</th><th>Lý do ra</th><th class="n">Điểm / ngưỡng</th></tr></thead><tbody>${all.map(t =>
+    `<tr><td>${esc(t.bot)}</td><td>${esc(ts(t.t_in))}</td><td>${esc(ts(t.t_out))}</td><td class="n ${cls(t.ret)}">${esc(pct(t.ret))} (${esc(sgn(t.pnl))})</td><td>${esc(t.why_out)}</td>
+    <td class="n">${t.score == null ? '–' : esc(t.score.toFixed(3) + ' / ' + (t.thr ?? 0).toFixed(3))}</td></tr>`).join('')}</tbody></table>` : '<p class="mute">Chưa có lệnh nào đóng.</p>'}`;
+};
 
-function renderDetail() {
-  const b = DATA.bots.find(x => x.name === OPEN);
-  if (!b) { $('#detail').innerHTML = ''; return; }
-  const pos = Object.entries(b.pos);
-  $('#detail').innerHTML = `<div class="card" id="d"><h2 style="margin-top:0">${esc(b.name)} · ${esc(b.symbol)}</h2>${spark(b.eq)}
-    <div class="grid" style="margin:12px 0">
-      <div class="kpi"><span class="mute">Tài sản</span><b>${esc(money(b.equity))}</b></div>
-      <div class="kpi"><span class="mute">Lãi/lỗ</span><b class="${cls(b.pnl)}">${esc(sgn(b.pnl))}</b></div>
-      <div class="kpi"><span class="mute">Tiền mặt</span><b>${esc(money(b.cash))}</b></div>
-      <div class="kpi"><span class="mute">Đã nạp ròng</span><b>${esc(money(b.net_deposits))}</b></div></div>
-    <h2>Điều khiển</h2>
-    <div class="row">
-      ${b.stop ? `<button class="pri" data-act="resume">Chạy lại (xóa STOP)</button>` : `<button class="warn" data-act="stop">Dừng mở lệnh mới</button>`}
-      <input id="amt" type="number" inputmode="decimal" min="1" step="1" value="100" aria-label="Số tiền USDT" style="width:8em">
-      <button data-act="nap">Nạp ảo</button><button data-act="rut">Rút ảo</button>
-    </div>
-    <p class="mute">${b.inbox_pending.length ? 'Lệnh nạp/rút đang chờ chu kỳ kế tiếp: ' + b.inbox_pending.map(esc).join(', ') : 'Không có lệnh nạp/rút đang chờ.'}
-      Dừng = không mở lệnh mới; lệnh đang giữ vẫn được quản lý và bán.</p>
-    <h2>Vị thế</h2>${pos.length ? '<table class="stack"><thead><tr><th>Mã</th><th class="n">Số lượng</th><th class="n">Giá vào</th><th class="n">Giá hiện tại</th><th class="n">Lãi/lỗ</th></tr></thead><tbody>' +
-      pos.map(([s, p]) => `<tr><td>${esc(s)}</td><td class="n">${esc(p.qty.toFixed(6))}</td><td class="n">${esc(money(p.entry))}</td><td class="n">${esc(money(p.px))}</td><td class="n ${cls(p.px / p.entry - 1)}">${esc(pct(p.px / p.entry - 1))}</td></tr>`).join('') + '</tbody></table>' : '<p class="mute">Không giữ vị thế nào.</p>'}
-    <h2>Lệnh đã đóng</h2>${b.trades.length ? '<table class="stack"><thead><tr><th>Vào</th><th>Ra</th><th class="n">Lãi/lỗ</th><th>Lý do ra</th><th class="n">Điểm / ngưỡng</th></tr></thead><tbody>' +
-      b.trades.slice().reverse().map(t => `<tr><td>${esc(ts(t.t_in))}</td><td>${esc(ts(t.t_out))}</td><td class="n ${cls(t.ret)}">${esc(pct(t.ret))} (${esc(sgn(t.pnl))})</td><td>${esc(t.why_out)}</td><td class="n">${t.score == null ? '–' : esc(t.score.toFixed(3) + ' / ' + (t.thr ?? 0).toFixed(3))}</td></tr>`).join('') + '</tbody></table>' : '<p class="mute">Chưa có lệnh nào đóng.</p>'}
-    <h2>Nhật ký gần nhất</h2><table class="stack"><thead><tr><th>Thời gian</th><th>Việc</th><th>Lý do</th></tr></thead><tbody>` +
-    b.decisions.slice().reverse().map(x => `<tr><td>${esc(ts(x.t))}</td><td>${esc(ACT[x.action] || x.action)}</td><td>${esc(x.why || '')}${x.score != null && x.thr != null ? esc(` (điểm ${x.score.toFixed(3)} / ngưỡng ${x.thr.toFixed(3)})`) : ''}</td></tr>`).join('') + '</tbody></table></div>';
+V.luat = () => { const R = D.rules; return `<h1>Luật: đánh nhỏ mặc định, chỉ đánh mạnh khi đã có bằng chứng</h1>
+  <h2>Cách bot vào lệnh</h2><div class="card"><ul>
+    <li>Mỗi ngày chấm điểm toàn bộ tin của ngày hôm trước (từ khóa, hoặc từ khóa + AI).</li>
+    <li>Sau 00:00 UTC + 2 giờ: mua nếu điểm cao hơn ngưỡng (top 33% hoặc 20% của 90 ngày trước đó, không nhìn trước).</li>
+    <li>Giữ 24 giờ rồi bán. Cắt lỗ khẩn cấp ở −10%. Phí và trượt giá đã tính.</li>
+    <li>Lỗ 10% trong ngày thì dừng mở lệnh mới. Thua 4 lệnh liền hoặc sụt 15% thì tự nghỉ 7 ngày.</li></ul></div>
+  <h2>Luật tăng/giảm vốn mỗi lệnh (cố định, viết trước)</h2><table class="stack"><thead><tr><th>Bậc</th><th class="n">Rủi ro/lệnh</th><th class="n">~Cỡ lệnh</th><th>Điều kiện</th></tr></thead><tbody>
+    ${R.tiers.map((r, i) => `<tr><td>${i}</td><td class="n">${(r * 100).toFixed(1)}%</td><td class="n">~${Math.round(r / 0.1 * 100)}% vốn</td><td>${i === 0 ? 'Mặc định cho mọi bot'
+      : `≥ ${R.up[i - 1][0]} lệnh đã đóng, lãi TB sau phí &gt; 0, t ≥ ${R.up[i - 1][1]}`}</td></tr>`).join('')}</tbody></table>
+  <div class="card"><b>Chốt an toàn:</b><ul><li>Từng sụt ≥ ${R.max_dd_up * 100}% từ đỉnh → giữ bậc 0.</li>
+    <li>${R.recent} lệnh gần nhất lãi TB âm → hạ 1 bậc.</li><li>Đang tự tạm nghỉ sau thua lỗ → bậc 0.</li>
+    <li>Một lệnh không bao giờ quá 50% vốn; tối đa 3 lệnh cùng lúc.</li>
+    <li>t ≥ 2 với ≥ 30 lệnh mới bắt đầu đáng tin; dưới mức đó lãi/lỗ chủ yếu là may rủi.</li></ul></div>
+  <h2>Tiền thật</h2><div class="card">Chưa có. Chỉ cân nhắc khi bot đạt tiêu chí go/no-go (mục 8 trong HANDOVER_VI.md) và chủ dự án tự bật.
+    Bước trước đó là chạy khô với Binance (tính lệnh thật nhưng không gửi).</div>`; };
+
+V['cai-dat'] = () => null;
+
+function route() {
+  const h = (location.hash || '#tong-quan').slice(1), name = V[h] ? h : 'tong-quan';
+  for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.getAttribute('href') === '#' + name);
+  const setup = name === 'cai-dat' || !D;
+  $('#setup').hidden = !setup; $('#view').hidden = setup;
+  if (setup) { const c = cfg(); $('#repo').value = c.repo; $('#branch').value = c.branch; return; }
+  $('#view').innerHTML = V[name]() + '<div class="row" style="margin-top:20px"><button id="reload">Tải lại</button><button id="dispatch">Chạy chu kỳ ngay</button></div>';
 }
 
 async function act(kind, btn) {
-  const b = DATA.bots.find(x => x.name === OPEN); if (!b) return;
+  const x = D.bots.find(y => y.name === OPEN); if (!x) return;
+  const a = Number(($('#amt') || {}).value);
+  if ((kind === 'nap' || kind === 'rut') && !(a > 0)) { say('Số tiền phải lớn hơn 0.', true); return; }
   btn.disabled = true;
   try {
-    if (kind === 'stop') await putFile(b.dir + '/STOP', 'dừng từ trang web ' + new Date().toISOString() + '\n', `app: STOP ${b.name}`);
-    else if (kind === 'resume') await delFile(b.dir + '/STOP', `app: chạy lại ${b.name}`);
-    else {
-      const a = Number($('#amt').value);
-      if (!(a > 0)) { say('Số tiền phải lớn hơn 0.', true); return; }
-      await putFile(`${b.dir}/inbox/app-${Date.now()}.txt`, `${kind} ${a}\n`, `app: ${kind} ${a} ${b.name}`);
-    }
-    if (kind === 'stop') b.stop = true; else if (kind === 'resume') b.stop = false;
-    else b.inbox_pending.push(kind + ' ' + $('#amt').value + ' (vừa gửi)');
-    renderDetail(); render();
-    say('Đã ghi vào repo. Áp dụng ở chu kỳ kế tiếp (tối đa ~30 phút), hoặc bấm "Chạy chu kỳ ngay".');
+    if (kind === 'stop') { await putFile(x.dir + '/STOP', 'dừng từ trang web ' + new Date().toISOString() + '\n', `app: STOP ${x.name}`); x.stop = true; }
+    else if (kind === 'resume') { await delFile(x.dir + '/STOP', `app: chạy lại ${x.name}`); x.stop = false; }
+    else { await putFile(`${x.dir}/inbox/app-${Date.now()}.txt`, `${kind} ${a}\n`, `app: ${kind} ${a} ${x.name}`); x.inbox_pending.push(`${kind} ${a} (vừa gửi)`); }
+    route(); say('Đã ghi vào repo. Áp dụng ở chu kỳ kế tiếp, hoặc bấm "Chạy chu kỳ ngay".');
   } catch (e) { say('Lỗi: ' + e.message, true); }
   finally { btn.disabled = false; }
 }
 
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.open != null) { OPEN = DATA.bots[+t.dataset.open].name; renderDetail(); $('#d').scrollIntoView({behavior: 'smooth'}); }
+  if (t.dataset.open) { OPEN = t.dataset.open; route(); }
   else if (t.dataset.act) act(t.dataset.act, t);
+  else if (t.id === 'reload') load();
+  else if (t.id === 'forget') { store.set('token', null); D = null; say('Đã xóa token khỏi máy này.'); route(); }
+  else if (t.id === 'dispatch') {
+    t.disabled = true;
+    try { await gh('/actions/workflows/paper.yml/dispatches', {method: 'POST', body: JSON.stringify({ref: cfg().branch})}); say('Đã yêu cầu chạy chu kỳ. Khoảng 1–3 phút sau bấm "Tải lại".'); }
+    catch (err) { say('Không chạy được: ' + err.message + ' (token cần quyền Actions: Read and write)', true); }
+    finally { t.disabled = false; }
+  }
 });
-$('#reload').onclick = load;
-$('#settings').onclick = () => { $('#setup').hidden = !$('#setup').hidden; };
-$('#dispatch').onclick = async e => {
-  const btn = e.target; btn.disabled = true;
-  try { await gh('/actions/workflows/paper.yml/dispatches', {method: 'POST', body: JSON.stringify({ref: cfg().branch})});
-    say('Đã yêu cầu chạy chu kỳ. Khoảng 1–3 phút sau bấm "Tải lại".'); }
-  catch (err) { say('Không chạy được: ' + err.message + ' (token cần quyền Actions: Read and write)', true); }
-  finally { btn.disabled = false; }
-};
 $('#f').addEventListener('submit', e => {
   e.preventDefault();
-  store.set('repo', $('#repo').value.trim()); store.set('branch', $('#branch').value.trim() || 'main');
+  store.set('repo', $('#repo').value.trim() || null); store.set('branch', $('#branch').value.trim() || null);
   if ($('#token').value.trim()) store.set('token', $('#token').value.trim());
-  $('#token').value = ''; load();
+  $('#token').value = ''; location.hash = '#tong-quan'; load();
 });
-const c0 = cfg(); $('#repo').value = c0.repo; $('#branch').value = c0.branch;
+addEventListener('hashchange', route);
 load();
 }
 </script>
