@@ -190,9 +190,21 @@ V.bot = () => {
     <p class="mute">${x.inbox_pending.length ? 'Đang chờ chu kỳ kế tiếp: ' + x.inbox_pending.map(esc).join(', ') : 'Không có lệnh nạp/rút đang chờ.'} Rút chỉ lấy được tiền mặt rảnh.</p></div>
   <h2>Vị thế đang giữ</h2>${pos.length ? '<table class="stack"><thead><tr><th>Mã</th><th class="n">Số lượng</th><th class="n">Giá vào</th><th class="n">Giá hiện tại</th><th class="n">Lãi/lỗ</th></tr></thead><tbody>' +
     pos.map(([s, p]) => `<tr><td>${esc(s)}</td><td class="n">${esc(p.qty.toFixed(6))}</td><td class="n">${esc(money(p.entry))}</td><td class="n">${esc(money(p.px))}</td><td class="n ${cls(p.px / p.entry - 1)}">${esc(pct(p.px / p.entry - 1))}</td></tr>`).join('') + '</tbody></table>' : '<p class="mute">Không giữ vị thế nào.</p>'}
+  ${dry(x)}
   <h2>Nhật ký gần nhất</h2><table class="stack"><thead><tr><th>Thời gian</th><th>Việc</th><th>Lý do</th></tr></thead><tbody>${x.decisions.slice().reverse().map(d =>
     `<tr><td>${esc(ts(d.t))}</td><td>${esc(ACT[d.action] || d.action)}</td><td>${why(d)}</td></tr>`).join('')}</tbody></table>`;
 };
+
+const DRYST = {would_send: 'Sẽ gửi', rejected: 'Bị từ chối', skipped: 'Bỏ qua', error: 'Lỗi'};
+function dry(x) {
+  const d = x.dry || {}, L = D.dry_limits || {}, c = d.counts || {};
+  const rows = (d.last || []).slice().reverse().map(r => `<tr><td>${esc(ts(r.t))}</td><td>${esc(r.side)}</td><td>${esc(DRYST[r.status] || r.status)}</td>
+    <td>${r.order ? esc(r.order.quantity + ' ' + r.sym + ' ≈ ' + money(r.notional) + ' USDT') : esc((r.why || []).join('; '))}</td></tr>`).join('');
+  return `<h2>Chạy khô Binance (lệnh thật tính sẵn, KHÔNG gửi)</h2><div class="card">
+    <p style="margin-top:0">Vốn khô ${money(L.capital)} USDT · tối đa ${money(L.max_usd_per_order)} USDT/lệnh · ${L.max_orders_per_day} lệnh mua/ngày · lỗ ngày ≥ ${money(L.max_daily_loss_usd)} USDT thì chặn mua.</p>
+    <p class="mute">USDT khô: ${money(d.usdt)} · lãi/lỗ đã chốt: ${esc(sgn(d.pnl_usd || 0))} USDT · sẽ gửi ${c.would_send || 0} · bị từ chối ${c.rejected || 0} · bỏ qua ${c.skipped || 0} · lỗi ${c.error || 0}</p>
+    ${rows ? `<table class="stack"><thead><tr><th>Thời gian</th><th>Chiều</th><th>Kết quả</th><th>Chi tiết</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="mute">Chưa có lệnh khô nào (chỉ phát sinh khi bot tiền ảo mua/bán).</p>'}</div>`;
+}
 
 V['nguon-tin'] = () => {
   const r = D.rss, le = D.bots.map(x => x.last_error).filter(Boolean).sort((x, y) => y.t - x.t)[0];
@@ -250,7 +262,7 @@ V.luat = () => { const R = D.rules; return `<h1>Luật: đánh nhỏ mặc đị
     <li>Một lệnh không bao giờ quá 50% vốn; tối đa 3 lệnh cùng lúc.</li>
     <li>t ≥ 2 với ≥ 30 lệnh mới bắt đầu đáng tin; dưới mức đó lãi/lỗ chủ yếu là may rủi.</li></ul></div>
   <h2>Tiền thật</h2><div class="card">Chưa có. Chỉ cân nhắc khi bot đạt tiêu chí go/no-go (mục 8 trong HANDOVER_VI.md) và chủ dự án tự bật.
-    Bước trước đó là chạy khô với Binance (tính lệnh thật nhưng không gửi).</div>`; };
+    Đang chạy khô với Binance (từ 06/12/2026): mỗi lệnh ảo sinh 1 lệnh thật được tính đúng quy tắc sàn nhưng KHÔNG gửi — xem từng bot ở tab Bot.</div>`; };
 
 V['cai-dat'] = () => null;
 
