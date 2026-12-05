@@ -210,6 +210,18 @@ V['nguon-tin'] = () => {
   <h2>Lịch sử điểm RSS theo coin (cần ${r.need} ngày mới dùng được)</h2><div class="card">${['BTC', 'ETH', 'SOL', 'XRP', 'BNB'].map(k => { const v = r.days_scored[k] || 0;
     return `<div class="mute">${k}: ${v} / ${r.need} ngày</div><div class="prog"><i style="width:${Math.min(100, v / r.need * 100)}%"></i></div>`; }).join('')}
     <p class="mute">Ngày bắt đầu thu giữa chừng không được tính. Số lần thu mỗi ngày (48 là đủ): ${Object.entries(r.runs || {}).slice(-7).map(([d, n]) => esc(d.slice(5)) + ': ' + n).join(' · ')}</p></div>`;
+  const a = r.ai, ev = (r.eval || {}).res || {};
+  h += `<h2>AI miễn phí chấm tin (điểm bóng, chưa giao dịch)</h2>` + (a ? `<div class="alert ${a.ok ? 'ok' : ''}">Model: <b>${esc(a.model || 'không có')}</b> · ${a.ok ? 'hoạt động' : 'lỗi: ' + esc(a.err)}
+    · đã chấm ${esc(a.scored_total ?? 0)} tin · đang chờ ${esc(a.pending ?? 0)} · gọi hôm nay ${esc(a.calls_today ?? 0)} lượt${a.note ? ' · ' + esc(a.note) : ''} · ${esc(ago(a.t))}</div>`
+    : '<p class="mute">Chưa chạy (cần secret OPENROUTER_API_KEY trên GitHub).</p>');
+  const verdict = (x, n) => n < 60 ? '<span class="mute">chưa đủ dữ liệu</span>' : x.p != null && x.p < 0.05 && x.corr > 0 ? '<span class="up">có bằng chứng</span>' : '<span class="dn">chưa vượt may rủi</span>';
+  const cell = x => x.corr == null ? '–' : `${x.corr.toFixed(2)} / ${x.hit == null ? '–' : Math.round(x.hit * 100) + '%'} / ${x.p == null ? '–' : x.p.toFixed(3)}`;
+  const E = Object.entries(ev);
+  h += `<h2>Bằng chứng: điểm tin có dự báo được giá 24h sau?</h2>
+  <p class="mute">Mỗi ô: tương quan / tỷ lệ đoán đúng chiều / p (kiểm tra hoán vị 2.000 lần). Cần ≥ 60 ngày và p &lt; 0,05 mới coi là bằng chứng. Chỉ dùng dữ liệu thu trực tiếp nên không có "nhìn trước".</p>` +
+    (E.length ? `<table class="stack"><thead><tr><th>Coin</th><th class="n">Ngày</th><th class="n">Từ khóa</th><th>Kết luận</th><th class="n">AI</th><th>Kết luận AI</th><th class="n">Mốc: mua mọi ngày</th></tr></thead><tbody>${E.map(([k, x]) =>
+      `<tr><td>${esc(k)}</td><td class="n">${x.n}</td><td class="n">${esc(cell(x.kw))}</td><td>${verdict(x.kw, x.n)}</td><td class="n">${esc(cell(x.ai))}</td><td>${verdict(x.ai, x.ai.n)}</td><td class="n">${esc(pct(x.base_ret))}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="mute">Chưa có ngày nào đủ dữ liệu để đo.</p>');
   return h;
 };
 
