@@ -121,7 +121,7 @@ async function load() {
 const totals = () => { const b = D.bots; return {eq: b.reduce((s, x) => s + (x.equity || 0), 0), pnl: b.reduce((s, x) => s + (x.pnl || 0), 0),
   dep: b.reduce((s, x) => s + (x.net_deposits || 0), 0), n: b.reduce((s, x) => s + x.stats.n, 0),
   win: b.reduce((s, x) => s + (x.stats.win || 0) * x.stats.n, 0), pos: b.filter(x => Object.keys(x.pos).length).length,
-  err: b.filter(x => x.errors_24h).length, last: Math.max(...b.map(x => x.last_cycle || 0))}; };
+  err: b.filter(x => x.errors_24h).length, srcErr: b.filter(x => x.source_errors_24h).length, last: Math.max(...b.map(x => x.last_cycle || 0))}; };
 const kpi = (k, v, c = '', sub = '') => `<div class="kpi"><span class="mute">${esc(k)}</span><b class="${c}">${esc(v)}</b>${sub ? `<span class="mute">${esc(sub)}</span>` : ''}</div>`;
 const status = b => b.stop ? '<span class="tag dn">Đã dừng</span>' : b.paused_until && b.paused_until > Date.now()
   ? `<span class="tag wn">Tạm nghỉ</span>` : '<span class="tag up">Chạy</span>';
@@ -139,8 +139,10 @@ function spark(eq) {
 function alerts() {
   const A = [], b = D.bots, t = totals();
   if (Date.now() - t.last > 90 * 60000) A.push(['', `Không có chu kỳ nào trong ${ago(t.last).replace(' trước', '')}: kiểm tra GitHub Actions.`]);
-  const le = b.map(x => x.last_error).filter(Boolean).sort((x, y) => y.t - x.t)[0];
-  if (le && Date.now() - le.t < 26 * 36e5) A.push(['', `Nguồn tin chính lỗi (gần nhất ${ts(le.t)}): bot chưa ra quyết định mua được. Lý do: ${le.why}`]);
+  const ls = b.map(x => x.last_source_error).filter(Boolean).sort((x, y) => y.t - x.t)[0];
+  if (ls && Date.now() - ls.t < 26 * 36e5) A.push(['wn', `Nguồn tin chính (cryptocurrency.cv) lỗi (gần nhất ${ts(ls.t)}): các bot dùng nguồn này chưa ra quyết định mua được; bot vẫn chạy, quản lý lệnh bình thường. Lý do: ${ls.why}`]);
+  const le = b.filter(x => x.errors_24h && x.last_error).map(x => [x.name, x.last_error]).sort((x, y) => y[1].t - x[1].t);
+  if (le.length) A.push(['', `${le.length} bot gặp lỗi thật trong 24h (cần xem): ${le.map(([n, e]) => n + ' — ' + e.why).join(' | ')}`]);
   const st = b.filter(x => x.stop); if (st.length) A.push(['wn', `${st.length} bot đang dừng mở lệnh mới: ${st.map(x => x.name).join(', ')}.`]);
   const pa = b.filter(x => x.paused_until && x.paused_until > Date.now()); if (pa.length) A.push(['wn', `${pa.length} bot đang tự tạm nghỉ sau thua lỗ.`]);
   const r = D.rss; if (r) { const bad = Object.entries(r.feeds).filter(([, f]) => !f.ok).map(([k]) => k); if (bad.length) A.push(['wn', `Nguồn RSS lỗi lần gần nhất: ${bad.join(', ')}.`]); }
@@ -159,9 +161,9 @@ V['tong-quan'] = () => {
   <div class="grid" style="margin-top:14px">${kpi('Tổng tài sản', money(t.eq) + ' USDT', '', 'vốn ảo đã nạp ' + money(t.dep))}
     ${kpi('Lãi/lỗ cộng gộp', sgn(t.pnl) + ' USDT', cls(t.pnl), pct(t.dep ? t.pnl / t.dep : 0))}
     ${kpi('Lệnh đã đóng', String(t.n), '', t.n ? 'thắng ' + Math.round(t.win / t.n * 100) + '%' : 'chưa có')}
-    ${kpi('Bot đang giữ lệnh', t.pos + ' / ' + b.length)}${kpi('Bot gặp lỗi 24h', t.err + ' / ' + b.length, t.err ? 'dn' : '')}</div>
+    ${kpi('Bot đang giữ lệnh', t.pos + ' / ' + b.length)}${kpi('Bot lỗi thật 24h', t.err + ' / ' + b.length, t.err ? 'dn' : '', 'không tính lỗi nguồn tin')}${kpi('Bot vướng nguồn tin lỗi', t.srcErr + ' / ' + b.length, t.srcErr ? 'wn' : '', 'nguồn bên ngoài, bot vẫn chạy')}</div>
   <h2>Lãi/lỗ từng bot (% vốn)</h2><div class="card bars">${b.map(x => { const p = (x.pnl || 0) / (x.net_deposits || 1), w = Math.abs(p) / mx * 50;
-    return `<div class="bar"><span><b>${esc(x.name)}</b></span><div class="track"><span class="mid"></span><i style="${p >= 0 ? 'left:50%' : 'right:50%'};width:${w.toFixed(1)}%;background:var(--${p >= 0 ? 'up' : 'dn'})"></i></div><span class="n ${cls(p)}">${esc(pct(p))}</span></div>`; }).join('')}</div>
+    return `<div class="bar"><span><b>${esc(x.name)}</b>${x.experimental ? ' <span class="tag wn">thử</span>' : ''}</span><div class="track"><span class="mid"></span><i style="${p >= 0 ? 'left:50%' : 'right:50%'};width:${w.toFixed(1)}%;background:var(--${p >= 0 ? 'up' : 'dn'})"></i></div><span class="n ${cls(p)}">${esc(pct(p))}</span></div>`; }).join('')}</div>
   <p class="mute">Số lệnh còn rất ít: chênh lệch giữa các bot lúc này chủ yếu là may rủi.</p>
   <h2>Hoạt động gần đây</h2>${feed.length ? `<table class="stack"><thead><tr><th>Thời gian</th><th>Bot</th><th>Việc</th><th>Chi tiết</th></tr></thead><tbody>${feed.map(x =>
     `<tr><td>${esc(ts(x.t))}</td><td>${esc(x.bot)}</td><td>${esc(ACT[x.action] || x.action)}</td><td>${why(x)}</td></tr>`).join('')}</tbody></table>` : '<p class="mute">Chưa có mua/bán/nạp/rút nào.</p>'}`;
@@ -176,7 +178,7 @@ V.bot = () => {
     : '<p class="mute">Đã ở bậc cao nhất.</p>';
   return `<h1>${esc(x.name)}</h1><div class="row" role="group" aria-label="Chọn bot">${b.map(y =>
     `<button data-open="${esc(y.name)}" class="${y.name === x.name ? 'on' : ''}">${esc(y.name)}</button>`).join('')}</div>
-  <p class="mute">${esc(x.symbol)} · chấm tin: ${esc(x.scorer)} · mua khi điểm thuộc top ${Math.round((1 - x.q) * 100)}% của 90 ngày · ${status(x)} · chu kỳ cuối ${esc(ago(x.last_cycle))}</p>
+  <p class="mute">${esc(x.symbol)} · chấm tin: ${esc(x.scorer)} · mua khi điểm thuộc top ${Math.round((1 - x.q) * 100)}% của ${x.experimental ? 'các ngày đã có (tối thiểu ' + x.min_hist + ', tối đa 90)' : '90 ngày'} · ${x.experimental ? '<span class="tag wn">THỬ NGHIỆM, chưa kiểm định</span> · ' : ''}${status(x)} · chu kỳ cuối ${esc(ago(x.last_cycle))}</p>
   <div class="card">${spark(x.eq)}</div>
   <div class="grid">${kpi('Tài sản', money(x.equity))}${kpi('Lãi/lỗ', sgn(x.pnl), cls(x.pnl), pct(x.net_deposits ? x.pnl / x.net_deposits : 0))}
     ${kpi('Tiền mặt', money(x.cash))}${kpi('Lệnh đã đóng', String(st.n), '', st.n ? 'thắng ' + Math.round(st.win * 100) + '% · TB ' + pct(st.avg) : '')}${kpi('Sụt lớn nhất', ddp(x.max_dd), x.max_dd ? 'dn' : '')}</div>
@@ -207,15 +209,15 @@ function dry(x) {
 }
 
 V['nguon-tin'] = () => {
-  const r = D.rss, le = D.bots.map(x => x.last_error).filter(Boolean).sort((x, y) => y.t - x.t)[0];
+  const r = D.rss, le = D.bots.map(x => x.last_source_error).filter(Boolean).sort((x, y) => y.t - x.t)[0];
   const down = le && Date.now() - le.t < 26 * 36e5;
   let h = `<h1>Nguồn tin: ${down ? 'nguồn chính đang lỗi, RSS đang thu dự phòng' : 'nguồn chính hoạt động'}</h1>
-  <h2>Nguồn chính: cryptocurrency.cv (bot đang giao dịch theo nguồn này)</h2>
+  <h2>Nguồn chính: cryptocurrency.cv (7 bot gốc giao dịch theo nguồn này)</h2>
   <div class="alert ${down ? '' : 'ok'}">${down ? `Lỗi gần nhất ${esc(ts(le.t))}: ${esc(le.why)}` : 'Không có lỗi trong ~26 giờ.'}</div>`;
   if (!r) return h + '<p class="mute">RSS dự phòng chưa chạy lần nào.</p>';
   const F = Object.entries(r.feeds), ok = F.filter(([, f]) => f.ok).length;
   h += `<h2>RSS dự phòng: ${ok}/${F.length} nguồn tải được lần gần nhất</h2>
-  <p class="mute">Thu từ ${esc(ts(r.since))}, mỗi 30 phút. Chỉ lưu và chấm điểm để xây lịch sử, CHƯA dùng để giao dịch. Reddit lưu riêng, không tính vào điểm.</p>
+  <p class="mute">Thu từ ${esc(ts(r.since))}, mỗi 30 phút. Điểm ngày chốt lúc 02:00 UTC hôm sau. Từ 06/12 có 5 bot THỬ NGHIỆM (tên rss_…) giao dịch theo điểm này với lịch sử khởi động ≥ 14 ngày — chưa kiểm định, không dùng làm căn cứ tiền thật.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Nguồn</th><th>Lần cuối</th><th class="n">Số tin trong feed</th><th class="n">Tin mới lần cuối</th><th class="n">Lần OK / lỗi</th><th>Lỗi</th></tr></thead><tbody>${F.map(([k, f]) =>
     `<tr><td><b>${esc(k)}</b>${k.startsWith('reddit_') ? ' <span class="tag">mạng xã hội</span>' : ''}</td><td>${f.ok ? '<span class="up">OK</span>' : '<span class="dn">lỗi</span>'} · ${esc(ago(f.t))}</td>
     <td class="n">${esc(f.n ?? '–')}</td><td class="n">${esc(f.new ?? '–')}</td><td class="n">${f.n_ok || 0} / ${f.n_err || 0}</td><td>${esc(f.ok ? '' : f.err)}</td></tr>`).join('')}</tbody></table></div>
