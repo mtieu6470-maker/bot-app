@@ -178,7 +178,7 @@ V.bot = () => {
     : '<p class="mute">Đã ở bậc cao nhất.</p>';
   return `<h1>${esc(x.name)}</h1><div class="row" role="group" aria-label="Chọn bot">${b.map(y =>
     `<button data-open="${esc(y.name)}" class="${y.name === x.name ? 'on' : ''}">${esc(y.name)}</button>`).join('')}</div>
-  <p class="mute">${esc(x.symbol)} · chấm tin: ${esc(x.scorer)} · mua khi điểm thuộc top ${Math.round((1 - x.q) * 100)}% của ${x.experimental ? 'các ngày đã có (tối thiểu ' + x.min_hist + ', tối đa 90)' : '90 ngày'} · ${x.experimental ? '<span class="tag wn">THỬ NGHIỆM, chưa kiểm định</span> · ' : ''}${status(x)} · chu kỳ cuối ${esc(ago(x.last_cycle))}</p>
+  <p class="mute">${esc(x.symbol)} · chấm tin: ${esc(x.scorer)} · ${x.scorer === 'always' ? 'ĐỐI CHỨNG: mua mọi ngày lúc 02:00 UTC, giữ 24h (không dùng tin)' : x.fixed_thr != null ? 'mua khi điểm tin ngày trước > ' + x.fixed_thr : 'mua khi điểm thuộc top ' + Math.round((1 - x.q) * 100) + '% của ' + (x.experimental ? 'các ngày đã có (tối thiểu ' + x.min_hist + ', tối đa 90)' : '90 ngày')}${x.pause ? '' : ' · không tự nghỉ'} · ${x.experimental ? '<span class="tag wn">THỬ NGHIỆM, chưa kiểm định</span> · ' : ''}${status(x)} · chu kỳ cuối ${esc(ago(x.last_cycle))}</p>
   <div class="card">${spark(x.eq)}</div>
   <div class="grid">${kpi('Tài sản', money(x.equity))}${kpi('Lãi/lỗ', sgn(x.pnl), cls(x.pnl), pct(x.net_deposits ? x.pnl / x.net_deposits : 0))}
     ${kpi('Tiền mặt', money(x.cash))}${kpi('Lệnh đã đóng', String(st.n), '', st.n ? 'thắng ' + Math.round(st.win * 100) + '% · TB ' + pct(st.avg) : '')}${kpi('Sụt lớn nhất', ddp(x.max_dd), x.max_dd ? 'dn' : '')}</div>
